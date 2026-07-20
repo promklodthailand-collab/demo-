@@ -1,0 +1,16 @@
+(() => {
+  const init=()=>{
+    const hero=document.getElementById('hero'),layer=document.getElementById('hero-hotspots'),img=hero?.querySelector('#hero-reveal img'),popup=document.getElementById('hero-detail-popup');
+    if(!hero||!layer||!img||!popup)return;
+    const buttons=[...layer.querySelectorAll('.hero-hotspot')],pimg=document.getElementById('hero-detail-image'),title=document.getElementById('hero-detail-title'),desc=document.getElementById('hero-detail-desc'),label=popup.querySelector('[data-popup-label]'),hint=layer.querySelector('[data-hint-th]');let active=null,closeTimer=null;
+    const lang=()=>document.documentElement.lang==='en'?'en':'th';
+    const position=()=>{const r=hero.getBoundingClientRect(),nw=img.naturalWidth||2048,nh=img.naturalHeight||1117,scale=Math.max(r.width/nw,r.height/nh),rw=nw*scale,rh=nh*scale,ox=(r.width-rw)/2,oy=(r.height-rh)/2;buttons.forEach(b=>{const x=ox+Number(b.dataset.x)*rw,y=oy+Number(b.dataset.y)*rh;b.style.left=`${x}px`;b.style.top=`${y}px`;b.dataset.px=x;b.dataset.py=y;b.classList.toggle('is-outside',x<-25||x>r.width+25||y<-25||y>r.height+25)});if(active)place(active)};
+    const fill=(b)=>{const l=lang();pimg.src=b.dataset.image;pimg.alt=b.dataset[`title${l==='en'?'En':'Th'}`]||'';title.textContent=b.dataset[`title${l==='en'?'En':'Th'}`];desc.textContent=b.dataset[`desc${l==='en'?'En':'Th'}`];label.textContent=l==='en'?'Room detail':'รายละเอียดภายในห้อง';if(hint)hint.textContent=l==='en'?hint.dataset.hintEn:hint.dataset.hintTh};
+    const place=(b)=>{const hr=hero.getBoundingClientRect(),w=popup.offsetWidth||304,h=popup.offsetHeight||108,x=Number(b.dataset.px),y=Number(b.dataset.py);let left=x+28,top=y-h-18;if(left+w>hr.width-12)left=x-w-28;if(left<12)left=12;if(top<86)top=y+28;if(top+h>hr.height-12)top=hr.height-h-12;popup.style.left=`${left}px`;popup.style.top=`${top}px`};
+    const show=(b)=>{clearTimeout(closeTimer);buttons.forEach(x=>x.classList.toggle('is-active',x===b));active=b;fill(b);popup.classList.add('is-visible');requestAnimationFrame(()=>place(b))};
+    const hide=(delay=80)=>{clearTimeout(closeTimer);closeTimer=setTimeout(()=>{popup.classList.remove('is-visible');buttons.forEach(x=>x.classList.remove('is-active'));active=null},delay)};
+    buttons.forEach(b=>{b.addEventListener('mouseenter',()=>show(b));b.addEventListener('mouseleave',()=>hide());b.addEventListener('focus',()=>show(b));b.addEventListener('blur',()=>hide());b.addEventListener('click',e=>{e.stopPropagation();active===b&&popup.classList.contains('is-visible')?hide(0):show(b)})});
+    popup.addEventListener('mouseenter',()=>clearTimeout(closeTimer));popup.addEventListener('mouseleave',()=>hide(160));hero.addEventListener('click',e=>{if(!e.target.closest('.hero-hotspot')&&!e.target.closest('.hero-detail-popup'))hide(0)});addEventListener('resize',position,{passive:true});img.addEventListener('load',position);document.addEventListener('promklod:language',()=>{if(active)fill(active);else if(hint)hint.textContent=lang()==='en'?hint.dataset.hintEn:hint.dataset.hintTh});
+    position();if(img.complete)position();
+  };document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
